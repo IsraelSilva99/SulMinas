@@ -53,7 +53,7 @@ type AdminTabId =
 
 const NAV_ITEMS: Array<{ id: AdminTabId; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { id: 'overview', label: 'Visão Geral', icon: LayoutDashboard },
-  { id: 'promoters', label: 'Promotoras', icon: Users },
+  { id: 'promoters', label: 'Demonstradoras', icon: Users },
   { id: 'stores', label: 'Pontos de Venda', icon: StoreIcon },
   { id: 'products', label: 'Produtos', icon: Package },
   { id: 'competitors', label: 'Concorrência', icon: Swords },
@@ -341,14 +341,14 @@ export function AdminApp() {
                 </div>
                 <div>
                   <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
-                    Promotora
+                    Demonstradora
                   </label>
                   <select
                     value={filters.promoterId}
                     onChange={(e) => setFilters((f) => ({ ...f, promoterId: e.target.value }))}
                     className="w-full rounded-xl border border-slate-300 px-2.5 py-2 bg-white"
                   >
-                    <option value="all">Todas as promotoras</option>
+                    <option value="all">Todas as demonstradoras</option>
                     {promoters.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name}

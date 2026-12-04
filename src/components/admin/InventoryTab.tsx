@@ -142,7 +142,7 @@ export function InventoryTab({ closings }: InventoryTabProps) {
               <tr>
                 <th className="px-3 py-3">Status</th>
                 <th className="px-3 py-3">Data</th>
-                <th className="px-3 py-3">Loja / Promotora</th>
+                <th className="px-3 py-3">Loja / Demonstradora</th>
                 <th className="px-3 py-3">Gôndola</th>
                 <th className="px-3 py-3">Insumos (Torr / Colh / Guard)</th>
                 <th className="px-3 py-3">Perdas / Avarias</th>

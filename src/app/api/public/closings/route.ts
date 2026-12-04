@@ -43,7 +43,7 @@ const closingPayloadSchema = z.object({
   uploadSessionId: z.string().min(8).max(80),
 
   // Etapa 1
-  promoter_id: z.string().uuid('Selecione uma promotora válida.'),
+  promoter_id: z.string().uuid('Selecione uma demonstradora válida.'),
   store_id: z.string().uuid('Selecione uma loja válida.'),
   action_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Informe uma data válida.'),
   entry_time: z.string().regex(/^\d{2}:\d{2}/, 'Informe o horário de entrada.'),
@@ -211,7 +211,7 @@ export async function POST(request: NextRequest) {
     const hasPromoter = data.photos.some((p) => p.photo_type === 'promoter');
     if (!hasGondola || !hasPromoter) {
       return NextResponse.json(
-        { error: 'As fotos obrigatórias da gôndola e da promotora precisam ser anexadas.' },
+        { error: 'As fotos obrigatórias da gôndola e da demonstradora precisam ser anexadas.' },
         { status: 400 }
       );
     }
@@ -244,7 +244,7 @@ export async function POST(request: NextRequest) {
         {
           duplicateWarning: true,
           message:
-            'Já existe um fechamento registrado para esta promotora, nesta loja e nesta data. Se este for um segundo turno legítimo, clique em "Confirmar e Enviar Mesmo Assim".',
+            'Já existe um fechamento registrado para esta demonstradora, nesta loja e nesta data. Se este for um segundo turno legítimo, clique em "Confirmar e Enviar Mesmo Assim".',
         },
         { status: 409 }
       );

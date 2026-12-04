@@ -92,13 +92,13 @@ export function SettingsTab({
     const ok = await apiCall('/api/admin/promoters', 'POST', { name: newPromoterName.trim() });
     if (ok) {
       setNewPromoterName('');
-      onToast('Promotora cadastrada com sucesso!', 'success');
+      onToast('Demonstradora cadastrada com sucesso!', 'success');
     }
   };
 
   const handleTogglePromoter = async (p: Promoter) => {
     const ok = await apiCall('/api/admin/promoters', 'PATCH', { id: p.id, active: !p.active });
-    if (ok) onToast(`Promotora ${!p.active ? 'ativada' : 'desativada'}.`, 'success');
+    if (ok) onToast(`Demonstradora ${!p.active ? 'ativada' : 'desativada'}.`, 'success');
   };
 
   const handleAddStore = async (e: React.FormEvent) => {
@@ -188,7 +188,7 @@ export function SettingsTab({
       {/* Sub-navegação */}
       <div className="flex flex-wrap gap-2">
         {[
-          { id: 'promoters', label: `Promotoras (${promoters.length})` },
+          { id: 'promoters', label: `Demonstradoras (${promoters.length})` },
           { id: 'stores', label: `Lojas e Redes (${stores.length})` },
           { id: 'products', label: `Produtos (${products.length})` },
           { id: 'closings', label: `Fechamentos (${closings.length})` },
@@ -209,7 +209,7 @@ export function SettingsTab({
         ))}
       </div>
 
-      {/* ==================== PROMOTORAS ==================== */}
+      {/* ==================== DEMONSTRADORAS ==================== */}
       {subTab === 'promoters' && (
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
           <form onSubmit={handleAddPromoter} className="flex flex-col sm:flex-row gap-2">
@@ -217,7 +217,7 @@ export function SettingsTab({
               type="text"
               value={newPromoterName}
               onChange={(e) => setNewPromoterName(e.target.value)}
-              placeholder="Nome completo da nova promotora..."
+              placeholder="Nome completo da nova demonstradora..."
               className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
             />
             <button
@@ -225,7 +225,7 @@ export function SettingsTab({
               disabled={saving}
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold"
             >
-              <Plus className="w-4 h-4" /> Adicionar Promotora
+              <Plus className="w-4 h-4" /> Adicionar Demonstradora
             </button>
           </form>
 
@@ -430,7 +430,7 @@ export function SettingsTab({
               <thead className="bg-slate-50 text-slate-600 uppercase text-[11px] border-b">
                 <tr>
                   <th className="px-3 py-3">Data</th>
-                  <th className="px-3 py-3">Promotora</th>
+                  <th className="px-3 py-3">Demonstradora</th>
                   <th className="px-3 py-3">Loja</th>
                   <th className="px-3 py-3 text-right">Vendas (un.)</th>
                   <th className="px-3 py-3">Fotos</th>
@@ -558,7 +558,7 @@ export function SettingsTab({
 
               <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-1 text-slate-700">
                 <p className="truncate">
-                  <strong>Promotora:</strong> {closingToDelete.promoter?.name || '-'}
+                  <strong>Demonstradora:</strong> {closingToDelete.promoter?.name || '-'}
                 </p>
                 <p className="truncate">
                   <strong>Loja:</strong> {closingToDelete.store?.name || '-'}

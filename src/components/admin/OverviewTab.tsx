@@ -85,7 +85,7 @@ export function OverviewTab({ closings, products, selectedProductId }: OverviewT
       tone: 'blue',
     },
     {
-      label: 'Promotoras participantes',
+      label: 'Demonstradoras participantes',
       value: formatNumber(metrics.participatingPromoters),
       sub: `Base: ${metrics.totalActions} fechamentos`,
       tone: 'blue',
@@ -170,7 +170,7 @@ export function OverviewTab({ closings, products, selectedProductId }: OverviewT
       <div>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-extrabold uppercase tracking-wider text-blue-950">
-            Indicadores Principais — Vendas Informadas pelas Promotoras
+            Indicadores Principais — Vendas Informadas pelas Demonstradoras
           </h2>
           <span className="text-xs text-slate-500">
             {closings.length} fechamento(s) analisado(s)
@@ -238,7 +238,7 @@ export function OverviewTab({ closings, products, selectedProductId }: OverviewT
               Sem dados de fechamentos para os filtros selecionados.
             </p>
             <p className="text-xs text-slate-500">
-              Os gráficos e indicadores serão preenchidos automaticamente conforme as promotoras
+              Os gráficos e indicadores serão preenchidos automaticamente conforme as demonstradoras
               enviarem fechamentos reais pelo link público.
             </p>
           </div>
@@ -250,7 +250,7 @@ export function OverviewTab({ closings, products, selectedProductId }: OverviewT
                 Evolução Diária — Vendas Informadas (Unidades)
               </h3>
               <p className="text-[11px] text-slate-500 mb-4">
-                Soma diária de unidades informadas pelas promotoras
+                Soma diária de unidades informadas pelas demonstradoras
               </p>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">

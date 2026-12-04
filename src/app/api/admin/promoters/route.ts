@@ -4,7 +4,7 @@ import { requireAdminUser } from '@/lib/supabase/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 
 const createSchema = z.object({
-  name: z.string().trim().min(2, 'Informe o nome da promotora.').max(120),
+  name: z.string().trim().min(2, 'Informe o nome da demonstradora.').max(120),
 });
 
 const updateSchema = z.object({

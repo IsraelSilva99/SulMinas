@@ -53,7 +53,7 @@ export const CONSUMER_COMMENT_OPTIONS = [
 
 export const PHOTO_TYPE_LABELS: Record<string, string> = {
   gondola: 'Gôndola / Ilha com preço (Obrigatória)',
-  promoter: 'Promotora uniformizada e balcão (Obrigatória)',
+  promoter: 'Demonstradora uniformizada e balcão (Obrigatória)',
   competitor: 'Concorrentes e preços (Opcional)',
   damaged_expired: 'Avariados, vencidos ou estufados (Validade/Lote)',
   extra: 'Foto adicional',

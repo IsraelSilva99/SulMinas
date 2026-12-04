@@ -43,7 +43,7 @@ export function ReportsTab({ closings, products, promoters, filters }: ReportsTa
         const totalUnits = list.reduce((acc, c) => acc + getClosingUnits(c, filters.productId), 0);
         const totalHours = list.reduce((acc, c) => acc + (Number(c.duration_hours) || 0), 0);
         return {
-          Promotora: p.name,
+          Demonstradora: p.name,
           Acoes: list.length,
           Total_Unidades_Informadas: list.length > 0 ? totalUnits : 'Sem dados',
           Media_Por_Acao:
@@ -99,7 +99,7 @@ export function ReportsTab({ closings, products, promoters, filters }: ReportsTa
           Valor: `${filters.startDate || 'Início'} até ${filters.endDate || 'Hoje'}`,
         },
         { Indicador: 'Total de Ações Realizadas', Valor: metrics.totalActions },
-        { Indicador: 'Promotoras Participantes', Valor: metrics.participatingPromoters },
+        { Indicador: 'Demonstradoras Participantes', Valor: metrics.participatingPromoters },
         { Indicador: 'Lojas Atendidas', Valor: metrics.attendedStores },
         {
           Indicador: 'Total de Unidades Vendidas (Informadas)',
@@ -135,7 +135,7 @@ export function ReportsTab({ closings, products, promoters, filters }: ReportsTa
           ID: c.id,
           Data_Acao: formatDateBR(c.action_date),
           Enviado_Em: formatDateTimeBR(c.submitted_at),
-          Promotora: c.promoter?.name || '',
+          Demonstradora: c.promoter?.name || '',
           Rede: c.store?.chains?.name || '',
           Loja: c.store?.name || '',
           Entrada: c.entry_time.slice(0, 5),
@@ -168,8 +168,8 @@ export function ReportsTab({ closings, products, promoters, filters }: ReportsTa
       });
       addStyledSheet('Fechamentos Individuais', closingsRows);
 
-      // Aba 3: Ranking Promotoras
-      addStyledSheet('Ranking Promotoras', promoterSummary);
+      // Aba 3: Ranking Demonstradoras
+      addStyledSheet('Ranking Demonstradoras', promoterSummary);
 
       // Aba 4: Vendas por Produto
       const productRows = metrics.productTotals.map((pt) => ({
@@ -269,7 +269,7 @@ export function ReportsTab({ closings, products, promoters, filters }: ReportsTa
               SulMinas Alimentos • Relatório Gerencial de Trade Marketing
             </span>
             <h3 className="text-xl font-extrabold text-blue-950 mt-0.5">
-              Consolidado de Vendas Informadas pelas Promotoras
+              Consolidado de Vendas Informadas pelas Demonstradoras
             </h3>
           </div>
           <div className="text-xs text-slate-500 text-right">
@@ -347,13 +347,13 @@ export function ReportsTab({ closings, products, promoters, filters }: ReportsTa
 
         <div>
           <h4 className="text-xs font-extrabold uppercase text-blue-950 mb-2">
-            Desempenho por Promotora
+            Desempenho por Demonstradora
           </h4>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border border-slate-200">
               <thead className="bg-slate-50 text-slate-600 uppercase text-[10px]">
                 <tr>
-                  <th className="px-3 py-2 border-b">Promotora</th>
+                  <th className="px-3 py-2 border-b">Demonstradora</th>
                   <th className="px-3 py-2 border-b text-right">Ações</th>
                   <th className="px-3 py-2 border-b text-right">Total Vendido</th>
                   <th className="px-3 py-2 border-b text-right">Média / Ação</th>
@@ -362,8 +362,8 @@ export function ReportsTab({ closings, products, promoters, filters }: ReportsTa
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {promoterSummary.map((r) => (
-                  <tr key={r.Promotora}>
-                    <td className="px-3 py-2 font-bold text-blue-950">{r.Promotora}</td>
+                  <tr key={r.Demonstradora}>
+                    <td className="px-3 py-2 font-bold text-blue-950">{r.Demonstradora}</td>
                     <td className="px-3 py-2 text-right">{r.Acoes}</td>
                     <td className="px-3 py-2 text-right font-bold">
                       {r.Total_Unidades_Informadas}

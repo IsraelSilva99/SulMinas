@@ -109,7 +109,7 @@ export function PromotersTab({
       <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-extrabold uppercase text-blue-950">
-            Comparar Promotoras Simultaneamente
+            Comparar Demonstradoras Simultaneamente
           </span>
           {compareIds.length > 0 && (
             <button
@@ -188,7 +188,7 @@ export function PromotersTab({
       {/* Ranking Tabela */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
-          <h3 className="text-sm font-extrabold text-blue-950">Ranking de Promotoras</h3>
+          <h3 className="text-sm font-extrabold text-blue-950">Ranking de Demonstradoras</h3>
           <span className="text-xs text-slate-500">Clique em &ldquo;Ver ficha&rdquo; para detalhes e fotos</span>
         </div>
         <div className="overflow-x-auto">
@@ -196,7 +196,7 @@ export function PromotersTab({
             <thead className="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
               <tr>
                 <th className="px-4 py-3">#</th>
-                <th className="px-4 py-3">Promotora</th>
+                <th className="px-4 py-3">Demonstradora</th>
                 <th className="px-4 py-3 text-right">Ações</th>
                 <th className="px-4 py-3 text-right">Total Vendido</th>
                 <th className="px-4 py-3 text-right">Média / Ação</th>
@@ -247,14 +247,14 @@ export function PromotersTab({
         </div>
       </div>
 
-      {/* Modal: Ficha Individual da Promotora */}
+      {/* Modal: Ficha Individual da Demonstradora */}
       {detail && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
             <div className="sticky top-0 bg-blue-950 text-white px-6 py-4 flex items-center justify-between">
               <div>
                 <span className="text-[11px] uppercase tracking-wider text-blue-300 font-bold">
-                  Ficha Individual da Promotora
+                  Ficha Individual da Demonstradora
                 </span>
                 <h3 className="text-lg font-extrabold">{detail.name}</h3>
               </div>
@@ -299,7 +299,7 @@ export function PromotersTab({
 
               {detail.closings.length === 0 ? (
                 <p className="text-xs text-slate-500 bg-slate-50 rounded-xl p-4">
-                  Nenhum fechamento registrado para esta promotora no período selecionado.
+                  Nenhum fechamento registrado para esta demonstradora no período selecionado.
                 </p>
               ) : (
                 <div className="space-y-4">

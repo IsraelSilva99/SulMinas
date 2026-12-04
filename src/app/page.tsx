@@ -101,7 +101,7 @@ export default async function HomePage() {
       </main>
 
       <footer className="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 space-y-1">
-        <div>SulMinas Alimentos • Sistema de Trade Marketing • Vendas informadas pelas promotoras</div>
+        <div>SulMinas Alimentos • Sistema de Trade Marketing • Vendas informadas pelas demonstradoras</div>
         <div className="text-xs font-medium text-slate-500">Feito com ❤ por Israel</div>
       </footer>
     </div>

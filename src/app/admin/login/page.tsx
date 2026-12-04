@@ -52,7 +52,7 @@ export default function AdminLoginPage() {
           className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-900 hover:underline"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Voltar para o formulário das promotoras</span>
+          <span>Voltar para o formulário das demonstradoras</span>
         </Link>
 
         <div className="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">

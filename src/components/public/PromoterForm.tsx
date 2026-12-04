@@ -474,7 +474,7 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
 
   const validateStep = (s: number): string | null => {
     if (s === 1) {
-      if (!promoterId) return 'Selecione o nome da promotora.';
+      if (!promoterId) return 'Selecione o nome da demonstradora.';
       if (!storeId) return 'Selecione a rede e unidade da loja.';
       if (!actionDate) return 'Informe a data da ação.';
       if (!entryTime || !exitTime) return 'Informe os horários de entrada e saída.';
@@ -528,7 +528,7 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
 
     if (s === 7) {
       if (!gondolaPhoto) return 'Anexe a foto obrigatória da gôndola ou ilha com etiqueta de preço.';
-      if (!promoterPhoto) return 'Anexe a foto obrigatória da promotora uniformizada e balcão organizado.';
+      if (!promoterPhoto) return 'Anexe a foto obrigatória da demonstradora uniformizada e balcão organizado.';
       if (requiresDamagedPhoto && damagedPhotos.length === 0) {
         return 'Como houve produtos vencidos ou estufados, anexe a foto da validade e do lote.';
       }
@@ -704,7 +704,7 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
       }
       if (promoterPhoto) {
         uploadedPhotos.push(
-          await uploadFileDirect(promoterPhoto.file, 'promoter', 'Promotora uniformizada e balcão')
+          await uploadFileDirect(promoterPhoto.file, 'promoter', 'Demonstradora uniformizada e balcão')
         );
       }
       for (let i = 0; i < competitorPhotos.length; i++) {
@@ -873,7 +873,7 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
           <h2 className="text-2xl font-extrabold text-blue-950">Fechamento Registrado!</h2>
           <p className="text-slate-700 text-base leading-relaxed">{submittedMessage}</p>
           <div className="bg-slate-50 rounded-2xl p-4 text-left text-xs text-slate-600 space-y-1 border border-slate-200">
-            <p><strong>Promotora:</strong> {selectedPromoter?.name}</p>
+            <p><strong>Demonstradora:</strong> {selectedPromoter?.name}</p>
             <p><strong>Loja:</strong> {selectedStore?.name}</p>
             <p><strong>Data da ação:</strong> {formatDateBR(actionDate)}</p>
             <p><strong>Total de vendas informadas:</strong> {totalUnitsDraft} unidade(s)</p>
@@ -899,7 +899,7 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
         <div className="bg-gradient-to-r from-blue-950 to-blue-800 px-5 py-5 text-white">
           <div className="flex items-center gap-2 text-blue-200 text-xs font-bold uppercase tracking-wider mb-1">
             <ClipboardCheck className="w-4 h-4" />
-            <span>Área das Promotoras • Sem login</span>
+            <span>Área das Demonstradoras • Sem login</span>
           </div>
           <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight">
             FECHAMENTO DIÁRIO DE DEGUSTAÇÃO — SULMINAS
@@ -991,7 +991,7 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
 
             <div>
               <label className="block text-xs font-bold uppercase text-slate-700 mb-1.5">
-                1. Nome da promotora *
+                1. Nome da demonstradora *
               </label>
               <select
                 value={promoterId}
@@ -1115,7 +1115,7 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
                 Etapa 2 — Vendas dos Produtos
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Informe as <strong>vendas informadas pelas promotoras</strong> (unidades). Se não houve
+                Informe as <strong>vendas informadas pelas demonstradoras</strong> (unidades). Se não houve
                 venda de um produto trabalhado, informe <strong>0</strong>. Não confunda copos de
                 degustação com unidades vendidas.
               </p>
@@ -1682,7 +1682,7 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
                 rows={2}
                 value={competitorNotes}
                 onChange={(e) => setCompetitorNotes(e.target.value)}
-                placeholder="Ex: Concorrente estava com promotora própria, ilha na entrada..."
+                placeholder="Ex: Concorrente estava com demonstradora própria, ilha na entrada..."
                 className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
               />
             </div>
@@ -1734,7 +1734,7 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                3. Percepção geral da promotora
+                3. Percepção geral da demonstradora
               </label>
               <input
                 type="text"
@@ -1957,7 +1957,7 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
             <div className="rounded-2xl border border-slate-200 p-4 space-y-3">
               <div>
                 <span className="text-xs font-extrabold uppercase text-blue-950 block">
-                  2. Promotora uniformizada e balcão organizado *
+                  2. Demonstradora uniformizada e balcão organizado *
                 </span>
                 <span className="text-[11px] text-red-600 font-semibold">Obrigatória</span>
               </div>
@@ -1989,7 +1989,7 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={promoterPhoto.previewUrl}
-                    alt="Preview promotora"
+                    alt="Preview demonstradora"
                     className="w-full max-h-64 object-cover"
                   />
                 </div>
@@ -2111,7 +2111,7 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1">
                 <p className="font-extrabold text-blue-950 uppercase text-[11px]">Identificação</p>
-                <p><strong>Promotora:</strong> {selectedPromoter?.name}</p>
+                <p><strong>Demonstradora:</strong> {selectedPromoter?.name}</p>
                 <p><strong>Loja:</strong> {selectedStore?.name}</p>
                 <p><strong>Data:</strong> {formatDateBR(actionDate)}</p>
                 <p>
@@ -2137,7 +2137,7 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
 
             <div className="rounded-xl border border-slate-200 overflow-hidden">
               <div className="bg-blue-950 text-white px-4 py-2 text-xs font-bold uppercase">
-                Vendas informadas pelas promotoras — Total: {totalUnitsDraft} un.
+                Vendas informadas pelas demonstradoras — Total: {totalUnitsDraft} un.
               </div>
               <div className="divide-y divide-slate-100 text-xs">
                 {products.map((p) => {
