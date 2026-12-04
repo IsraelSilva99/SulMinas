@@ -83,12 +83,22 @@ function getTodayISO(): string {
   return `${y}-${m}-${d}`;
 }
 
-export function PromoterForm() {
-  const [loadingCatalog, setLoadingCatalog] = useState(true);
-  const [catalogError, setCatalogError] = useState<string | null>(null);
-  const [promoters, setPromoters] = useState<Promoter[]>([]);
-  const [stores, setStores] = useState<Store[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
+interface PromoterFormProps {
+  initialCatalog?: {
+    promoters: Promoter[];
+    stores: Store[];
+    products: Product[];
+    error: string | null;
+  };
+}
+
+export function PromoterForm({ initialCatalog }: PromoterFormProps) {
+  const hasServerCatalog = Boolean(initialCatalog && !initialCatalog.error && initialCatalog.products.length > 0);
+  const [loadingCatalog, setLoadingCatalog] = useState(!hasServerCatalog);
+  const [catalogError, setCatalogError] = useState<string | null>(initialCatalog?.error || null);
+  const [promoters, setPromoters] = useState<Promoter[]>(initialCatalog?.promoters || []);
+  const [stores, setStores] = useState<Store[]>(initialCatalog?.stores || []);
+  const [products, setProducts] = useState<Product[]>(initialCatalog?.products || []);
 
   const [step, setStep] = useState(1);
   const [stepError, setStepError] = useState<string | null>(null);
@@ -112,7 +122,19 @@ export function PromoterForm() {
   const [storeReleaseDelayReason, setStoreReleaseDelayReason] = useState('');
 
   // Etapa 2
-  const [productSales, setProductSales] = useState<Record<string, ProductSaleDraft>>({});
+  const [productSales, setProductSales] = useState<Record<string, ProductSaleDraft>>(() => {
+    const initial: Record<string, ProductSaleDraft> = {};
+    (initialCatalog?.products || []).forEach((p) => {
+      initial[p.id] = {
+        product_id: p.id,
+        worked: '',
+        quantity_sold: '',
+        store_price: '',
+        notes: '',
+      };
+    });
+    return initial;
+  });
 
   // Etapa 3
   const [cupsInitial, setCupsInitial] = useState('');
@@ -201,8 +223,10 @@ export function PromoterForm() {
   };
 
   useEffect(() => {
-    loadCatalog();
-  }, []);
+    if (!hasServerCatalog) {
+      loadCatalog();
+    }
+  }, [hasServerCatalog]);
 
   // Restaurar rascunho local (apenas preenchimento em andamento — nunca conta como enviado)
   useEffect(() => {
@@ -1888,16 +1912,27 @@ export function PromoterForm() {
 
             {/* Foto Obrigatória 1 */}
             <div className="rounded-2xl border border-slate-200 p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <span className="text-xs font-extrabold uppercase text-blue-950 block">
-                    1. Gôndola ou ilha com abastecimento e etiqueta de preço *
-                  </span>
-                  <span className="text-[11px] text-red-600 font-semibold">Obrigatória</span>
-                </div>
-                <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold">
+              <div>
+                <span className="text-xs font-extrabold uppercase text-blue-950 block">
+                  1. Gôndola ou ilha com abastecimento e etiqueta de preço *
+                </span>
+                <span className="text-[11px] text-red-600 font-semibold">Obrigatória</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="cursor-pointer inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold">
                   <Camera className="w-4 h-4" />
-                  <span>{gondolaPhoto ? 'Trocar foto' : 'Anexar foto'}</span>
+                  <span>Usar Câmera</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={(e) => handleSinglePhoto(e, setGondolaPhoto)}
+                    className="hidden"
+                  />
+                </label>
+                <label className="cursor-pointer inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+                  <Upload className="w-4 h-4" />
+                  <span>Galeria</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -1920,16 +1955,27 @@ export function PromoterForm() {
 
             {/* Foto Obrigatória 2 */}
             <div className="rounded-2xl border border-slate-200 p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <span className="text-xs font-extrabold uppercase text-blue-950 block">
-                    2. Promotora uniformizada e balcão organizado *
-                  </span>
-                  <span className="text-[11px] text-red-600 font-semibold">Obrigatória</span>
-                </div>
-                <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold">
+              <div>
+                <span className="text-xs font-extrabold uppercase text-blue-950 block">
+                  2. Promotora uniformizada e balcão organizado *
+                </span>
+                <span className="text-[11px] text-red-600 font-semibold">Obrigatória</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="cursor-pointer inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold">
                   <Camera className="w-4 h-4" />
-                  <span>{promoterPhoto ? 'Trocar foto' : 'Anexar foto'}</span>
+                  <span>Usar Câmera</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="user"
+                    onChange={(e) => handleSinglePhoto(e, setPromoterPhoto)}
+                    className="hidden"
+                  />
+                </label>
+                <label className="cursor-pointer inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+                  <Upload className="w-4 h-4" />
+                  <span>Galeria</span>
                   <input
                     type="file"
                     accept="image/*"
