@@ -100,8 +100,9 @@ export default async function HomePage() {
         <PromoterForm initialCatalog={initialCatalog} />
       </main>
 
-      <footer className="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
-        SulMinas Alimentos • Sistema de Trade Marketing • Vendas informadas pelas promotoras
+      <footer className="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 space-y-1">
+        <div>SulMinas Alimentos • Sistema de Trade Marketing • Vendas informadas pelas promotoras</div>
+        <div className="text-[10px] text-slate-400">Feito com ❤ por Israel</div>
       </footer>
     </div>
   );

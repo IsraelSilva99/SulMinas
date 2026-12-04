@@ -445,6 +445,10 @@ export function AdminApp() {
           )}
         </main>
       </div>
+
+      <footer className="bg-white border-t border-slate-200 py-2.5 px-4 text-center text-[10px] text-slate-400 no-print">
+        Feito com ❤ por Israel
+      </footer>
     </div>
   );
 }
