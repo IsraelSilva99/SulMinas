@@ -142,7 +142,7 @@ Implementadas como funções puras em `src/lib/analytics.ts` e cobertas por test
 4. Em **Authentication → Users**, crie o usuário administrativo (marcando *Auto Confirm User*) e autorize-o no **SQL Editor**:
    ```sql
    insert into public.admin_users (user_id)
-   select id from auth.users where email = 'admin@sulminas.com'
+   select id from auth.users where email = 'seu-email-admin@empresa.com'
    on conflict do nothing;
    ```
 5. Copie as chaves em **Project Settings → API**:
