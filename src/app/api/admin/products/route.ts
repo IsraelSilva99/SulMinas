@@ -48,7 +48,10 @@ export async function POST(request: NextRequest) {
     .select('*')
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    console.error('Erro em /api/admin/products:', error);
+    return NextResponse.json({ error: 'Não foi possível salvar o produto.' }, { status: 500 });
+  }
 
   await supabase.from('audit_logs').insert({
     admin_email: user.email || 'admin',
@@ -85,7 +88,10 @@ export async function PATCH(request: NextRequest) {
     .select('*')
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    console.error('Erro em /api/admin/products:', error);
+    return NextResponse.json({ error: 'Não foi possível salvar o produto.' }, { status: 500 });
+  }
 
   await supabase.from('audit_logs').insert({
     admin_email: user.email || 'admin',

@@ -59,7 +59,8 @@ export async function GET() {
       auditRes.error;
 
     if (firstError) {
-      return NextResponse.json({ error: firstError.message }, { status: 500 });
+      console.error('Erro ao consultar dados no bootstrap admin:', firstError);
+      return NextResponse.json({ error: 'Não foi possível carregar os dados administrativos.' }, { status: 500 });
     }
 
     // Gerar signed URLs temporárias (1 hora) em lote para todas as fotos

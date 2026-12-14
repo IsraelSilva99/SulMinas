@@ -12,7 +12,12 @@ CREATE TABLE IF NOT EXISTS public.admin_users (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE OR REPLACE FUNCTION public.is_admin()
+-- Função is_admin() isolada em schema privado (não exposta via PostgREST /rest/v1/rpc)
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC;
+GRANT USAGE ON SCHEMA private TO authenticated;
+
+CREATE OR REPLACE FUNCTION private.is_admin()
 RETURNS boolean
 LANGUAGE sql
 STABLE
@@ -23,6 +28,9 @@ AS $$
     SELECT 1 FROM public.admin_users WHERE user_id = auth.uid()
   );
 $$;
+
+REVOKE ALL ON FUNCTION private.is_admin() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION private.is_admin() TO authenticated;
 
 -- 1. PROMOTORAS
 CREATE TABLE IF NOT EXISTS public.promoters (
@@ -50,6 +58,8 @@ CREATE TABLE IF NOT EXISTS public.stores (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE INDEX IF NOT EXISTS idx_stores_chain_id ON public.stores(chain_id);
 
 -- 4. PRODUTOS
 CREATE TABLE IF NOT EXISTS public.products (
@@ -166,6 +176,7 @@ CREATE TABLE IF NOT EXISTS public.closing_competitors (
 );
 
 CREATE INDEX IF NOT EXISTS idx_cc_closing_id ON public.closing_competitors(closing_id);
+CREATE INDEX IF NOT EXISTS idx_cc_related_product_id ON public.closing_competitors(related_product_id);
 
 -- 8. FOTOS DOS FECHAMENTOS
 CREATE TABLE IF NOT EXISTS public.closing_photos (
@@ -193,7 +204,7 @@ CREATE TABLE IF NOT EXISTS public.audit_logs (
 CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON public.audit_logs(created_at DESC);
 
 -- ============================================================================
--- SEGURANÇA: ROW LEVEL SECURITY (RLS) VIA is_admin()
+-- SEGURANÇA: ROW LEVEL SECURITY (RLS) VIA private.is_admin()
 -- ============================================================================
 
 DO $$
@@ -208,7 +219,7 @@ BEGIN
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY;', tbl);
     EXECUTE format('DROP POLICY IF EXISTS "Admin full access on %I" ON public.%I;', tbl, tbl);
     EXECUTE format(
-      'CREATE POLICY "Admin full access on %I" ON public.%I FOR ALL TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin());',
+      'CREATE POLICY "Admin full access on %I" ON public.%I FOR ALL TO authenticated USING (private.is_admin()) WITH CHECK (private.is_admin());',
       tbl, tbl
     );
   END LOOP;
@@ -231,13 +242,13 @@ DROP POLICY IF EXISTS "Admin read closing photos" ON storage.objects;
 CREATE POLICY "Admin read closing photos"
   ON storage.objects FOR SELECT
   TO authenticated
-  USING (bucket_id = 'closing-photos' AND public.is_admin());
+  USING (bucket_id = 'closing-photos' AND private.is_admin());
 
 DROP POLICY IF EXISTS "Admin delete closing photos" ON storage.objects;
 CREATE POLICY "Admin delete closing photos"
   ON storage.objects FOR DELETE
   TO authenticated
-  USING (bucket_id = 'closing-photos' AND public.is_admin());
+  USING (bucket_id = 'closing-photos' AND private.is_admin());
 
 -- ============================================================================
 -- CADASTRO INICIAL (SEED SEM DADOS FICTÍCIOS DE VENDAS)

@@ -195,11 +195,16 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Validar que todas as fotos pertencem à sessão atual
+    // Validar que todas as fotos pertencem à sessão atual e não contêm path traversal
     const safeSession = data.uploadSessionId.replace(/[^a-zA-Z0-9_-]/g, '');
     const expectedPrefix = `uploads/${safeSession}/`;
+    const strictPathRegex = /^uploads\/[a-zA-Z0-9_-]+\/[a-z_]+-[0-9a-f-]+\.(jpg|jpeg|png|webp|heic)$/;
     for (const ph of data.photos) {
-      if (!ph.storage_path.startsWith(expectedPrefix)) {
+      if (
+        ph.storage_path.includes('..') ||
+        !ph.storage_path.startsWith(expectedPrefix) ||
+        !strictPathRegex.test(ph.storage_path)
+      ) {
         return NextResponse.json(
           { error: 'Caminho de foto inválido para esta sessão.' },
           { status: 400 }

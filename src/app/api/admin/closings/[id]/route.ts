@@ -108,7 +108,10 @@ export async function PATCH(
   };
 
   const { error: updErr } = await supabase.from('closings').update(updates).eq('id', id);
-  if (updErr) return NextResponse.json({ error: updErr.message }, { status: 500 });
+  if (updErr) {
+    console.error('Erro ao atualizar fechamento:', updErr);
+    return NextResponse.json({ error: 'Não foi possível atualizar o fechamento.' }, { status: 500 });
+  }
 
   await supabase.from('audit_logs').insert({
     admin_email: user.email || 'admin',
@@ -142,7 +145,10 @@ export async function DELETE(
   }
 
   const { error } = await supabase.from('closings').delete().eq('id', id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    console.error('Erro ao excluir fechamento:', error);
+    return NextResponse.json({ error: 'Não foi possível excluir o fechamento.' }, { status: 500 });
+  }
 
   await supabase.from('audit_logs').insert({
     admin_email: user.email || 'admin',
