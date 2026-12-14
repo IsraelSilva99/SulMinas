@@ -12,6 +12,14 @@ const patchSchema = z.object({
   pdv_supplies_status: z.string().optional(),
   general_notes: z.string().nullable().optional(),
   restock_request: z.string().nullable().optional(),
+  daily_rate: z
+    .union([z.number(), z.string(), z.null(), z.undefined()])
+    .transform((val) => {
+      if (val === '' || val === null || val === undefined) return null;
+      const n = Number(String(val).replace(',', '.'));
+      return Number.isNaN(n) || n < 0 ? null : Math.round(n * 100) / 100;
+    })
+    .optional(),
   possible_duplicate: z.boolean().optional(),
   product_sales: z
     .array(
@@ -100,6 +108,7 @@ export async function PATCH(
     pdv_supplies_status: pdvStatus,
     general_notes: d.general_notes !== undefined ? d.general_notes : current.general_notes,
     restock_request: d.restock_request !== undefined ? d.restock_request : current.restock_request,
+    daily_rate: 'daily_rate' in body ? (d.daily_rate ?? null) : current.daily_rate,
     possible_duplicate:
       d.possible_duplicate !== undefined ? d.possible_duplicate : current.possible_duplicate,
     has_critical_alert: hasCritical,

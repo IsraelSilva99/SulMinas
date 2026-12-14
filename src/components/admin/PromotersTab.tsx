@@ -14,7 +14,7 @@ import {
 import { Eye, X } from 'lucide-react';
 import type { Closing, Product, Promoter } from '@/types/database';
 import { getClosingUnits } from '@/lib/analytics';
-import { formatDateBR, formatNumber, formatPercent } from '@/lib/format';
+import { formatCurrency, formatDateBR, formatNumber, formatPercent } from '@/lib/format';
 
 interface PromotersTabProps {
   closings: Closing[];
@@ -41,6 +41,11 @@ export function PromotersTab({
         const actions = list.length;
         const totalUnits = list.reduce((acc, c) => acc + getClosingUnits(c, selectedProductId), 0);
         const totalHours = list.reduce((acc, c) => acc + (Number(c.duration_hours) || 0), 0);
+        const ratedList = list.filter((c) => c.daily_rate !== null && c.daily_rate !== undefined);
+        const totalDailyValue =
+          ratedList.length > 0
+            ? ratedList.reduce((acc, c) => acc + Number(c.daily_rate || 0), 0)
+            : null;
 
         let tasted = 0;
         let bought = 0;
@@ -78,6 +83,7 @@ export function PromotersTab({
           actions,
           totalUnits,
           totalHours,
+          totalDailyValue,
           avgPerAction: actions > 0 ? totalUnits / actions : null,
           avgPerHour: totalHours > 0 ? totalUnits / totalHours : null,
           conversionRate: tasted > 0 ? (bought / tasted) * 100 : null,
@@ -197,7 +203,9 @@ export function PromotersTab({
               <tr>
                 <th className="px-4 py-3">#</th>
                 <th className="px-4 py-3">Demonstradora</th>
-                <th className="px-4 py-3 text-right">Ações</th>
+                <th className="px-4 py-3 text-right">Diárias</th>
+                <th className="px-4 py-3 text-right">Horas Trab.</th>
+                <th className="px-4 py-3 text-right">Valor Diárias</th>
                 <th className="px-4 py-3 text-right">Total Vendido</th>
                 <th className="px-4 py-3 text-right">Média / Ação</th>
                 <th className="px-4 py-3 text-right">Média / Hora</th>
@@ -219,6 +227,12 @@ export function PromotersTab({
                     )}
                   </td>
                   <td className="px-4 py-3 text-right font-semibold">{r.actions}</td>
+                  <td className="px-4 py-3 text-right">
+                    {r.totalHours > 0 ? `${formatNumber(r.totalHours, 1)}h` : 'Sem dados'}
+                  </td>
+                  <td className="px-4 py-3 text-right font-semibold text-slate-700">
+                    {formatCurrency(r.totalDailyValue)}
+                  </td>
                   <td className="px-4 py-3 text-right font-extrabold text-blue-800">
                     {r.actions > 0 ? `${formatNumber(r.totalUnits)} un.` : 'Sem dados'}
                   </td>

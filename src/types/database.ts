@@ -29,6 +29,7 @@ export interface Product {
   name: string;
   category: string;
   weight_grams: number | null;
+  units_per_box: number | null;
   active: boolean;
   sort_order: number;
   created_at: string;
@@ -42,6 +43,8 @@ export interface ClosingProductSale {
   worked: boolean;
   quantity_sold: number | null;
   store_price: number | null;
+  initial_stock: number | null;
+  final_stock: number | null;
   notes: string | null;
   product?: Product;
 }
@@ -89,6 +92,7 @@ export interface Closing {
   submitted_at: string;
   possible_duplicate: boolean;
   total_units_sold: number;
+  daily_rate: number | null;
 
   // Etapa 3
   cups_initial: number | null;

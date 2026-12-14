@@ -3,7 +3,13 @@ import {
   buildCompetitorComparisons,
   computeOverviewMetrics,
 } from '@/lib/analytics';
-import { calcPricePerKg, calculateDurationHours, formatNumber } from '@/lib/format';
+import {
+  calcBoxes,
+  calcPricePerKg,
+  calculateDurationHours,
+  formatNumber,
+  suggestUnitsPerBox,
+} from '@/lib/format';
 import type { Closing, Product } from '@/types/database';
 
 const PRODUCTS: Product[] = [
@@ -12,6 +18,7 @@ const PRODUCTS: Product[] = [
     name: 'Requeijão Profissional Roseli',
     category: 'Requeijão',
     weight_grams: 1500,
+    units_per_box: 10,
     active: true,
     sort_order: 1,
     created_at: '2026-01-01',
@@ -21,6 +28,7 @@ const PRODUCTS: Product[] = [
     name: 'Cheddar Profissional Roseli',
     category: 'Cheddar',
     weight_grams: 1500,
+    units_per_box: 10,
     active: true,
     sort_order: 2,
     created_at: '2026-01-01',
@@ -30,6 +38,7 @@ const PRODUCTS: Product[] = [
     name: 'Roseli Copo',
     category: 'Copo',
     weight_grams: null,
+    units_per_box: null,
     active: true,
     sort_order: 3,
     created_at: '2026-01-01',
@@ -50,6 +59,7 @@ function makeClosing(overrides: Partial<Closing>): Closing {
     submitted_at: '2026-12-01T13:10:00Z',
     possible_duplicate: false,
     total_units_sold: 0,
+    daily_rate: null,
     cups_initial: null,
     boxes_initial: null,
     cups_tasting: 20,
@@ -101,8 +111,8 @@ describe('Regras de cálculo SulMinas', () => {
       id: 'c1',
       duration_hours: 4,
       product_sales: [
-        { id: 's1', closing_id: 'c1', product_id: 'p1', worked: true, quantity_sold: 0, store_price: 25, notes: null },
-        { id: 's2', closing_id: 'c1', product_id: 'p2', worked: false, quantity_sold: null, store_price: null, notes: null },
+        { id: 's1', closing_id: 'c1', product_id: 'p1', worked: true, quantity_sold: 0, store_price: 25, initial_stock: null, final_stock: null, notes: null },
+        { id: 's2', closing_id: 'c1', product_id: 'p2', worked: false, quantity_sold: null, store_price: null, initial_stock: null, final_stock: null, notes: null },
       ],
     });
     const m = computeOverviewMetrics([c1], PRODUCTS);
@@ -123,14 +133,14 @@ describe('Regras de cálculo SulMinas', () => {
       id: 'c1',
       duration_hours: 2,
       product_sales: [
-        { id: 's1', closing_id: 'c1', product_id: 'p1', worked: true, quantity_sold: 10, store_price: 20, notes: null },
+        { id: 's1', closing_id: 'c1', product_id: 'p1', worked: true, quantity_sold: 10, store_price: 20, initial_stock: null, final_stock: null, notes: null },
       ],
     });
     const c2 = makeClosing({
       id: 'c2',
       duration_hours: 6,
       product_sales: [
-        { id: 's2', closing_id: 'c2', product_id: 'p1', worked: true, quantity_sold: 6, store_price: 20, notes: null },
+        { id: 's2', closing_id: 'c2', product_id: 'p1', worked: true, quantity_sold: 6, store_price: 20, initial_stock: null, final_stock: null, notes: null },
       ],
     });
     const m = computeOverviewMetrics([c1, c2], PRODUCTS);
@@ -150,7 +160,7 @@ describe('Regras de cálculo SulMinas', () => {
     const closing = makeClosing({
       id: 'c1',
       product_sales: [
-        { id: 's1', closing_id: 'c1', product_id: 'p1', worked: true, quantity_sold: 5, store_price: 20, notes: null },
+        { id: 's1', closing_id: 'c1', product_id: 'p1', worked: true, quantity_sold: 5, store_price: 20, initial_stock: null, final_stock: null, notes: null },
       ],
       competitors: [
         {
@@ -195,5 +205,17 @@ describe('Regras de cálculo SulMinas', () => {
     expect(calcPricePerKg(20, null)).toBeNull();
     expect(calculateDurationHours('14:00', '10:00')).toBe(0);
     expect(calculateDurationHours('09:00', '13:30')).toBe(4.5);
+  });
+
+  it('converte gramatura para unidades por caixa e calcula caixas corretamente', () => {
+    expect(suggestUnitsPerBox(1200)).toBe(12);
+    expect(suggestUnitsPerBox(1500)).toBe(10);
+    expect(suggestUnitsPerBox(1800)).toBe(8);
+    expect(suggestUnitsPerBox(400)).toBe(24);
+    expect(suggestUnitsPerBox(999)).toBeNull();
+
+    expect(calcBoxes(24, 12)).toBe(2);
+    expect(calcBoxes(15, 10)).toBe(1.5);
+    expect(calcBoxes(10, null)).toBeNull();
   });
 });

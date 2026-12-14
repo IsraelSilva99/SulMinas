@@ -36,6 +36,8 @@ interface ProductSaleDraft {
   worked: '' | 'Sim' | 'Não';
   quantity_sold: string;
   store_price: string;
+  initial_stock: string;
+  final_stock: string;
   notes: string;
 }
 
@@ -130,6 +132,8 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
         worked: '',
         quantity_sold: '',
         store_price: '',
+        initial_stock: '',
+        final_stock: '',
         notes: '',
       };
     });
@@ -211,6 +215,8 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
           worked: '',
           quantity_sold: '',
           store_price: '',
+          initial_stock: '',
+          final_stock: '',
           notes: '',
         };
       });
@@ -582,6 +588,8 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
         worked: '',
         quantity_sold: '',
         store_price: '',
+        initial_stock: '',
+        final_stock: '',
         notes: '',
       };
     });
@@ -754,6 +762,8 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
             worked: item?.worked === 'Sim',
             quantity_sold: item?.worked === 'Sim' ? item.quantity_sold : null,
             store_price: item?.worked === 'Sim' ? item.store_price : null,
+            initial_stock: item?.worked === 'Sim' ? item.initial_stock || null : null,
+            final_stock: item?.worked === 'Sim' ? item.final_stock || null : null,
             notes: item?.notes || null,
           };
         }),
@@ -1127,6 +1137,8 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
                 worked: '',
                 quantity_sold: '',
                 store_price: '',
+                initial_stock: '',
+                final_stock: '',
                 notes: '',
               };
 
@@ -1203,6 +1215,40 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
                             updateProductSale(prod.id, { store_price: e.target.value })
                           }
                           placeholder="Ex: 24.90"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                          Estoque inicial na loja (un.)
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          inputMode="numeric"
+                          value={draft.initial_stock || ''}
+                          onChange={(e) =>
+                            updateProductSale(prod.id, { initial_stock: e.target.value })
+                          }
+                          placeholder="Ex: 40"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                          Estoque final na loja (un.)
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          inputMode="numeric"
+                          value={draft.final_stock || ''}
+                          onChange={(e) =>
+                            updateProductSale(prod.id, { final_stock: e.target.value })
+                          }
+                          placeholder="Ex: 28"
                           className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
                         />
                       </div>

@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { requireAdminUser } from '@/lib/supabase/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 
+import { suggestUnitsPerBox } from '@/lib/format';
+
 const optionalWeight = z
   .union([z.number(), z.string(), z.null(), z.undefined()])
   .transform((val) => {
@@ -11,10 +13,19 @@ const optionalWeight = z
     return Number.isNaN(n) || n <= 0 ? null : n;
   });
 
+const optionalUnitsPerBox = z
+  .union([z.number(), z.string(), z.null(), z.undefined()])
+  .transform((val) => {
+    if (val === '' || val === null || val === undefined) return null;
+    const n = Math.round(Number(val));
+    return Number.isNaN(n) || n <= 0 ? null : n;
+  });
+
 const createSchema = z.object({
   name: z.string().trim().min(2, 'Informe o nome do produto.').max(140),
   category: z.string().trim().max(100).optional().default(''),
   weight_grams: optionalWeight,
+  units_per_box: optionalUnitsPerBox,
 });
 
 const updateSchema = z.object({
@@ -22,6 +33,7 @@ const updateSchema = z.object({
   name: z.string().trim().min(2).max(140).optional(),
   category: z.string().trim().max(100).optional(),
   weight_grams: optionalWeight.optional(),
+  units_per_box: optionalUnitsPerBox.optional(),
   active: z.boolean().optional(),
 });
 
@@ -35,6 +47,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Dados inválidos.' }, { status: 400 });
   }
 
+  const unitsPerBox =
+    parsed.data.units_per_box ?? suggestUnitsPerBox(parsed.data.weight_grams);
+
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase
     .from('products')
@@ -42,6 +57,7 @@ export async function POST(request: NextRequest) {
       name: parsed.data.name,
       category: parsed.data.category,
       weight_grams: parsed.data.weight_grams,
+      units_per_box: unitsPerBox,
       active: true,
       sort_order: 99,
     })
@@ -77,7 +93,14 @@ export async function PATCH(request: NextRequest) {
   const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (parsed.data.name !== undefined) updates.name = parsed.data.name;
   if (parsed.data.category !== undefined) updates.category = parsed.data.category;
-  if ('weight_grams' in body) updates.weight_grams = parsed.data.weight_grams ?? null;
+  if ('weight_grams' in body) {
+    updates.weight_grams = parsed.data.weight_grams ?? null;
+    if (!('units_per_box' in body)) {
+      const suggested = suggestUnitsPerBox(parsed.data.weight_grams);
+      if (suggested !== null) updates.units_per_box = suggested;
+    }
+  }
+  if ('units_per_box' in body) updates.units_per_box = parsed.data.units_per_box ?? null;
   if (parsed.data.active !== undefined) updates.active = parsed.data.active;
 
   const supabase = createSupabaseAdminClient();

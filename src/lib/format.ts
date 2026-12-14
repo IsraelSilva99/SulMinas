@@ -134,3 +134,40 @@ export function calcPricePerKg(price: number | null | undefined, weightGrams: nu
   if (Number(weightGrams) <= 0) return null;
   return Number(price) / (Number(weightGrams) / 1000);
 }
+
+/**
+ * Sugere unidades por caixa de acordo com a tabela operacional da SulMinas:
+ * - 1.200g (1,2 kg) -> 12 un/caixa
+ * - 1.500g (1,5 kg) -> 10 un/caixa
+ * - 1.800g (1,8 kg) -> 8 un/caixa
+ * - 400g (bisnaga)  -> 24 un/caixa
+ */
+export function suggestUnitsPerBox(weightGrams: number | null | undefined): number | null {
+  if (weightGrams === null || weightGrams === undefined) return null;
+  const g = Math.round(Number(weightGrams));
+  if (g === 1200) return 12;
+  if (g === 1500) return 10;
+  if (g === 1800) return 8;
+  if (g === 400) return 24;
+  return null;
+}
+
+export function getEffectiveUnitsPerBox(
+  unitsPerBox: number | null | undefined,
+  weightGrams: number | null | undefined
+): number | null {
+  if (unitsPerBox !== null && unitsPerBox !== undefined && Number(unitsPerBox) > 0) {
+    return Number(unitsPerBox);
+  }
+  return suggestUnitsPerBox(weightGrams);
+}
+
+export function calcBoxes(
+  units: number | null | undefined,
+  unitsPerBox: number | null | undefined
+): number | null {
+  if (units === null || units === undefined || !unitsPerBox || Number(unitsPerBox) <= 0) {
+    return null;
+  }
+  return Number(units) / Number(unitsPerBox);
+}

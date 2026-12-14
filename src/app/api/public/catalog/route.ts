@@ -30,7 +30,7 @@ export async function GET() {
         .order('name', { ascending: true }),
       supabase
         .from('products')
-        .select('id, name, category, weight_grams, active, sort_order')
+        .select('id, name, category, weight_grams, units_per_box, active, sort_order')
         .eq('active', true)
         .order('sort_order', { ascending: true })
         .order('name', { ascending: true }),

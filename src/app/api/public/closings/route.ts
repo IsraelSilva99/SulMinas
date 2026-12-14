@@ -59,6 +59,8 @@ const closingPayloadSchema = z.object({
         worked: z.boolean(),
         quantity_sold: optionalNonNegInt,
         store_price: optionalNonNegNum,
+        initial_stock: optionalNonNegInt,
+        final_stock: optionalNonNegInt,
         notes: z.string().max(500).nullable().optional(),
       })
     )
@@ -334,6 +336,8 @@ export async function POST(request: NextRequest) {
       worked: ps.worked,
       quantity_sold: ps.worked ? ps.quantity_sold : null,
       store_price: ps.worked ? ps.store_price : null,
+      initial_stock: ps.worked ? ps.initial_stock : null,
+      final_stock: ps.worked ? ps.final_stock : null,
       notes: ps.notes?.trim() || null,
     }));
 

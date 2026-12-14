@@ -67,6 +67,7 @@ CREATE TABLE IF NOT EXISTS public.products (
   name text NOT NULL,
   category text NOT NULL DEFAULT '',
   weight_grams numeric NULL CHECK (weight_grams IS NULL OR weight_grams > 0),
+  units_per_box integer NULL CHECK (units_per_box IS NULL OR units_per_box > 0),
   active boolean NOT NULL DEFAULT true,
   sort_order integer NOT NULL DEFAULT 0,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -87,6 +88,7 @@ CREATE TABLE IF NOT EXISTS public.closings (
   submitted_at timestamptz NOT NULL DEFAULT now(),
   possible_duplicate boolean NOT NULL DEFAULT false,
   total_units_sold integer NOT NULL DEFAULT 0 CHECK (total_units_sold >= 0),
+  daily_rate numeric(10,2) NULL CHECK (daily_rate IS NULL OR daily_rate >= 0),
 
   -- Etapa 3: Estoque e Insumos
   cups_initial integer NULL CHECK (cups_initial IS NULL OR cups_initial >= 0),
@@ -149,6 +151,8 @@ CREATE TABLE IF NOT EXISTS public.closing_product_sales (
   worked boolean NOT NULL DEFAULT false,
   quantity_sold integer NULL CHECK (quantity_sold IS NULL OR quantity_sold >= 0),
   store_price numeric(10,2) NULL CHECK (store_price IS NULL OR store_price >= 0),
+  initial_stock integer NULL CHECK (initial_stock IS NULL OR initial_stock >= 0),
+  final_stock integer NULL CHECK (final_stock IS NULL OR final_stock >= 0),
   notes text NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
 

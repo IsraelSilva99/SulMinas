@@ -15,7 +15,13 @@ import {
 } from 'recharts';
 import type { Closing, Product } from '@/types/database';
 import { buildDailyEvolution, computeOverviewMetrics } from '@/lib/analytics';
-import { formatCurrency, formatNumber, formatPercent } from '@/lib/format';
+import {
+  calcBoxes,
+  formatCurrency,
+  formatNumber,
+  formatPercent,
+  getEffectiveUnitsPerBox,
+} from '@/lib/format';
 
 interface ProductsTabProps {
   closings: Closing[];
@@ -129,7 +135,8 @@ export function ProductsTab({ closings, products }: ProductsTabProps) {
               <tr>
                 <th className="px-4 py-3">Produto</th>
                 <th className="px-4 py-3 text-right">Ações Trabalhadas</th>
-                <th className="px-4 py-3 text-right">Total Vendido</th>
+                <th className="px-4 py-3 text-right">Total Vendido (un.)</th>
+                <th className="px-4 py-3 text-right">Total em Caixas</th>
                 <th className="px-4 py-3 text-right">Participação</th>
                 <th className="px-4 py-3 text-right">Média / Ação</th>
                 <th className="px-4 py-3 text-right">Média / Hora</th>
@@ -139,23 +146,31 @@ export function ProductsTab({ closings, products }: ProductsTabProps) {
             <tbody className="divide-y divide-slate-100">
               {metrics.productTotals
                 .filter((pt) => focusProductId === 'ALL' || pt.productId === focusProductId)
-                .map((pt) => (
-                  <tr key={pt.productId} className="hover:bg-blue-50/40">
-                    <td className="px-4 py-3 font-bold text-blue-950">{pt.productName}</td>
-                    <td className="px-4 py-3 text-right">{pt.workedActionsCount}</td>
-                    <td className="px-4 py-3 text-right font-extrabold text-blue-800">
-                      {pt.workedActionsCount > 0 ? `${formatNumber(pt.totalSold)} un.` : 'Sem dados'}
-                    </td>
-                    <td className="px-4 py-3 text-right">{formatPercent(pt.sharePercent)}</td>
-                    <td className="px-4 py-3 text-right">
-                      {pt.avgPerAction !== null ? `${formatNumber(pt.avgPerAction, 1)} un.` : 'Sem dados'}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      {pt.avgPerHour !== null ? `${formatNumber(pt.avgPerHour, 2)} un/h` : 'Sem dados'}
-                    </td>
-                    <td className="px-4 py-3 text-right">{formatCurrency(pt.avgPrice)}</td>
-                  </tr>
-                ))}
+                .map((pt) => {
+                  const prodObj = products.find((p) => p.id === pt.productId);
+                  const upb = getEffectiveUnitsPerBox(prodObj?.units_per_box, prodObj?.weight_grams);
+                  const boxes = pt.workedActionsCount > 0 ? calcBoxes(pt.totalSold, upb) : null;
+                  return (
+                    <tr key={pt.productId} className="hover:bg-blue-50/40">
+                      <td className="px-4 py-3 font-bold text-blue-950">{pt.productName}</td>
+                      <td className="px-4 py-3 text-right">{pt.workedActionsCount}</td>
+                      <td className="px-4 py-3 text-right font-extrabold text-blue-800">
+                        {pt.workedActionsCount > 0 ? `${formatNumber(pt.totalSold)} un.` : 'Sem dados'}
+                      </td>
+                      <td className="px-4 py-3 text-right font-bold text-blue-900">
+                        {boxes !== null ? `${formatNumber(boxes, 2)} cx` : 'Sem dados'}
+                      </td>
+                      <td className="px-4 py-3 text-right">{formatPercent(pt.sharePercent)}</td>
+                      <td className="px-4 py-3 text-right">
+                        {pt.avgPerAction !== null ? `${formatNumber(pt.avgPerAction, 1)} un.` : 'Sem dados'}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {pt.avgPerHour !== null ? `${formatNumber(pt.avgPerHour, 2)} un/h` : 'Sem dados'}
+                      </td>
+                      <td className="px-4 py-3 text-right">{formatCurrency(pt.avgPrice)}</td>
+                    </tr>
+                  );
+                })}
             </tbody>
           </table>
         </div>
