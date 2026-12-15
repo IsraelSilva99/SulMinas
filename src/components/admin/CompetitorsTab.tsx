@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import { Info } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -22,6 +23,26 @@ interface CompetitorsTabProps {
 
 export function CompetitorsTab({ closings, products }: CompetitorsTabProps) {
   const [brandFilter, setBrandFilter] = useState('ALL');
+  const [activeInfoKey, setActiveInfoKey] = useState<string | null>(null);
+
+  const INFO_TIPS: Record<string, { title: string; text: string }> = {
+    compPrice: {
+      title: 'Preço Conc. (Preço do Concorrente)',
+      text: 'Preço unitário da embalagem concorrente informado na etiqueta da gôndola da loja.',
+    },
+    compPriceKg: {
+      title: 'R$/kg Conc. (Preço por Quilo)',
+      text: 'Quanto custa 1 kg do produto concorrente (preço ÷ peso em kg). Ajuda a comparar embalagens de gramaturas diferentes de forma justa.',
+    },
+    roseliPrice: {
+      title: 'Preço Roseli',
+      text: 'Preço praticado na loja para o produto Roseli equivalente vinculado naquela ação.',
+    },
+    diff: {
+      title: 'Dif. (R$ / %)',
+      text: 'Diferença entre o preço do concorrente e o preço Roseli. Só é calculada quando os produtos são equivalentes (mesma categoria e gramatura compatível).',
+    },
+  };
 
   const allComparisons = useMemo(
     () => buildCompetitorComparisons(closings, products),
@@ -183,6 +204,24 @@ export function CompetitorsTab({ closings, products }: CompetitorsTabProps) {
 
           {/* Tabela Detalhada */}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            {activeInfoKey && INFO_TIPS[activeInfoKey] && (
+              <div className="px-4 py-3 bg-blue-50 border-b border-blue-100 flex items-start justify-between gap-3 text-xs text-blue-950">
+                <div className="flex items-start gap-2">
+                  <Info className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
+                  <div>
+                    <strong>{INFO_TIPS[activeInfoKey].title}:</strong>{' '}
+                    {INFO_TIPS[activeInfoKey].text}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveInfoKey(null)}
+                  className="text-blue-700 font-bold hover:underline shrink-0"
+                >
+                  Fechar
+                </button>
+              </div>
+            )}
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
@@ -190,10 +229,56 @@ export function CompetitorsTab({ closings, products }: CompetitorsTabProps) {
                     <th className="px-3 py-3">Data</th>
                     <th className="px-3 py-3">Loja</th>
                     <th className="px-3 py-3">Marca / Produto Concorrente</th>
-                    <th className="px-3 py-3 text-right">Preço Conc.</th>
-                    <th className="px-3 py-3 text-right">R$/kg Conc.</th>
-                    <th className="px-3 py-3 text-right">Preço Roseli</th>
-                    <th className="px-3 py-3 text-right">Dif. (R$ / %)</th>
+                    <th className="px-3 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveInfoKey((k) => (k === 'compPrice' ? null : 'compPrice'))
+                        }
+                        title={INFO_TIPS.compPrice.text}
+                        className="inline-flex items-center gap-1 uppercase hover:text-blue-800"
+                      >
+                        <span>Preço Conc.</span>
+                        <Info className="w-3.5 h-3.5 text-blue-600" />
+                      </button>
+                    </th>
+                    <th className="px-3 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveInfoKey((k) => (k === 'compPriceKg' ? null : 'compPriceKg'))
+                        }
+                        title={INFO_TIPS.compPriceKg.text}
+                        className="inline-flex items-center gap-1 uppercase hover:text-blue-800"
+                      >
+                        <span>R$/kg Conc.</span>
+                        <Info className="w-3.5 h-3.5 text-blue-600" />
+                      </button>
+                    </th>
+                    <th className="px-3 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveInfoKey((k) => (k === 'roseliPrice' ? null : 'roseliPrice'))
+                        }
+                        title={INFO_TIPS.roseliPrice.text}
+                        className="inline-flex items-center gap-1 uppercase hover:text-blue-800"
+                      >
+                        <span>Preço Roseli</span>
+                        <Info className="w-3.5 h-3.5 text-blue-600" />
+                      </button>
+                    </th>
+                    <th className="px-3 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setActiveInfoKey((k) => (k === 'diff' ? null : 'diff'))}
+                        title={INFO_TIPS.diff.text}
+                        className="inline-flex items-center gap-1 uppercase hover:text-blue-800"
+                      >
+                        <span>Dif. (R$ / %)</span>
+                        <Info className="w-3.5 h-3.5 text-blue-600" />
+                      </button>
+                    </th>
                     <th className="px-3 py-3">Promoção</th>
                     <th className="px-3 py-3 text-right">Vendas Decl.</th>
                   </tr>
