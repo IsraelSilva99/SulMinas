@@ -47,6 +47,7 @@ interface CompetitorDraft {
   product_name: string;
   related_product_id: string;
   weight_grams: string;
+  weight_unit?: 'g' | 'kg';
   shelf_price: string;
   on_promotion: string;
   declared_quantity_sold: string;
@@ -166,6 +167,7 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
       product_name: '',
       related_product_id: '',
       weight_grams: '',
+      weight_unit: 'g',
       shelf_price: '',
       on_promotion: '',
       declared_quantity_sold: '',
@@ -734,15 +736,27 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
 
       const validCompetitors = competitors
         .filter((c) => c.brand_name.trim() && c.product_name.trim())
-        .map((c) => ({
-          brand_name: c.brand_name.trim(),
-          product_name: c.product_name.trim(),
-          related_product_id: c.related_product_id || null,
-          weight_grams: c.weight_grams || null,
-          shelf_price: c.shelf_price || null,
-          on_promotion: c.on_promotion || null,
-          declared_quantity_sold: c.declared_quantity_sold || null,
-        }));
+        .map((c) => {
+          let grams: number | null = null;
+          if (c.weight_grams !== '') {
+            const parsedWeight = Number(String(c.weight_grams).replace(',', '.'));
+            if (!Number.isNaN(parsedWeight) && parsedWeight > 0) {
+              grams =
+                (c.weight_unit || 'g') === 'kg'
+                  ? Math.round(parsedWeight * 1000)
+                  : parsedWeight;
+            }
+          }
+          return {
+            brand_name: c.brand_name.trim(),
+            product_name: c.product_name.trim(),
+            related_product_id: c.related_product_id || null,
+            weight_grams: grams,
+            shelf_price: c.shelf_price || null,
+            on_promotion: c.on_promotion || null,
+            declared_quantity_sold: c.declared_quantity_sold || null,
+          };
+        });
 
       const payload = {
         website,
@@ -1628,22 +1642,45 @@ export function PromoterForm({ initialCatalog }: PromoterFormProps) {
                       ))}
                     </select>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Gramatura (g)
+                        Gramatura / Peso
                       </label>
-                      <input
-                        type="number"
-                        min="0"
-                        inputMode="numeric"
-                        value={comp.weight_grams}
-                        onChange={(e) =>
-                          updateCompetitorRow(comp.id, { weight_grams: e.target.value })
-                        }
-                        placeholder="Ex: 1500"
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-                      />
+                      <div className="flex gap-1.5">
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          inputMode="decimal"
+                          value={comp.weight_grams}
+                          onChange={(e) =>
+                            updateCompetitorRow(comp.id, { weight_grams: e.target.value })
+                          }
+                          placeholder={(comp.weight_unit || 'g') === 'kg' ? 'Ex: 1.5' : 'Ex: 200'}
+                          className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                        />
+                        <select
+                          aria-label="Unidade de peso"
+                          value={comp.weight_unit || 'g'}
+                          onChange={(e) =>
+                            updateCompetitorRow(comp.id, {
+                              weight_unit: e.target.value === 'kg' ? 'kg' : 'g',
+                            })
+                          }
+                          className="w-20 shrink-0 rounded-xl border border-slate-300 bg-white px-2 py-2 text-sm font-bold text-blue-950"
+                        >
+                          <option value="g">g</option>
+                          <option value="kg">kg</option>
+                        </select>
+                      </div>
+                      {comp.weight_grams !== '' &&
+                        (comp.weight_unit || 'g') === 'kg' &&
+                        !Number.isNaN(Number(String(comp.weight_grams).replace(',', '.'))) && (
+                          <span className="text-[11px] text-blue-700 font-semibold mt-0.5 block">
+                            = {Math.round(Number(String(comp.weight_grams).replace(',', '.')) * 1000).toLocaleString('pt-BR')} g
+                          </span>
+                        )}
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
